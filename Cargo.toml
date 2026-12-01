@@ -1,6 +1,9 @@
 [workspace]
 resolver = "2"
 members = ["guest", "harness"]
+# guest 是 riscv32 no_std 固件，不作为 host 测试目标；
+# 全量 E2E 请运行 `cd harness && cargo run --release --bin rremu-harness`。
+default-members = ["harness"]
 
 [profile.release]
 panic = "abort"

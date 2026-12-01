@@ -4,9 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-rremu-machine = { path = "../../rremu/crates/rremu-machine" }
-rremu-loader = { path = "../../rremu/crates/rremu-loader" }
-rremu-config = { path = "../../rremu/crates/rremu-config" }
+rremu = { path = "../../rremu" }
 rremu-am = { path = "../../rremu-am" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"

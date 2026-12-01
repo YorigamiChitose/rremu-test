@@ -5,8 +5,8 @@ mod outcome;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use rremu_loader::load_elf;
-use rremu_machine::{Machine, RunResult};
+use rremu::loader::load_elf;
+use rremu::machine::{Machine, RunResult};
 
 use outcome::{Expect, Tests};
 
@@ -66,7 +66,7 @@ fn main() {
         }
 
         // 统一配置：默认布局（uart/clint/fb）；非 fb 用例不映射 framebuffer
-        let mut cfg = rremu_config::Config::default();
+        let mut cfg = rremu::config::Config::default();
         if spec.fb != Some(true) {
             cfg = cfg.with_fb(None);
         }
@@ -149,14 +149,14 @@ fn main() {
 }
 
 /// 失败用例写出机器状态 dump（`dumps/<name>.json`），供 rremu-report 分析。
-fn write_dump(machine: &rremu_machine::Machine, name: &str, elf: &Path) {
+fn write_dump(machine: &rremu::machine::Machine, name: &str, elf: &Path) {
     let dir = PathBuf::from("dumps");
     if let Err(e) = std::fs::create_dir_all(&dir) {
         eprintln!("  (dump: cannot create {}: {e})", dir.display());
         return;
     }
     let path = dir.join(format!("{name}.json"));
-    let elf_ref = elf.to_str().map(rremu_machine::dump::ElfRef::from_path);
+    let elf_ref = elf.to_str().map(rremu::machine::dump::ElfRef::from_path);
     match machine.dump(elf_ref).to_json() {
         Ok(json) => match std::fs::write(&path, json) {
             Ok(()) => println!(
@@ -185,10 +185,10 @@ fn parse_hex(s: &str) -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     /// 跨仓库一致性护栏：`rremu-am/arch.rs`（人工镜像）必须与
-    /// `rremu-config` 的默认值一致；漂移会被此测试立即抓住。
+    /// `rremu::config` 的默认值一致；漂移会被此测试立即抓住。
     #[test]
     fn config_defaults_match_am_arch() {
-        use rremu_config::*;
+        use rremu::config::*;
         assert_eq!(rremu_am::arch::RAM_BASE, DEFAULT_RAM_BASE);
         assert_eq!(rremu_am::arch::RAM_SIZE, DEFAULT_RAM_SIZE);
         assert_eq!(rremu_am::arch::UART_BASE, DEFAULT_UART_BASE);
